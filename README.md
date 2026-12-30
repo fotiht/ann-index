@@ -1,5 +1,13 @@
 # ann-index
 
+<img src="docs/descent.svg" width="100%" alt="A search descending three graph layers to reach a query">
+
+This is how my index finds neighbours. It starts where there are only a few points, takes big steps toward the query, and drops a layer when it can't get any closer. The drawing comes from running `annindex/hnsw.py` on 260 random 2D points, so it shows the method and measures nothing.
+
+I wanted to know how close Python and Numba could get to FAISS. On SIFT with one thread, at equal recall up to 0.993, mine runs at 0.98 to 1.19 times the speed of FAISS. FAISS pulls ahead at 0.997 on a million vectors, and it wins with four threads.
+
+![Recall against queries per second, SIFT and GloVe, ours and FAISS](results/recall_vs_qps.png)
+
 An approximate nearest neighbour index written from scratch in Python and NumPy. It is an HNSW graph index (Malkov and Yashunin, 2016), benchmarked against exact search and against FAISS on the SIFT dataset. The goal is an honest picture of how recall, speed and memory trade off.
 
 ![Recall against queries per second, SIFT and GloVe, ours and FAISS](results/recall_vs_qps.png)
@@ -137,6 +145,9 @@ Three changes made the difference, in this order. Batching the neighbour selecti
 
 ## Layout
 
+<details>
+<summary>File by file</summary>
+
 - `annindex/exact.py`: exact k-NN search for Euclidean and cosine distance.
 - `annindex/hnsw.py`: the HNSW index in plain Python, kept as a readable reference.
 - `annindex/hnsw_fast.py`: the same algorithm with the graph in NumPy arrays and Numba-compiled loops.
@@ -151,6 +162,8 @@ Three changes made the difference, in this order. Batching the neighbour selecti
 - `pq_bench.py`: recall, speed and memory with product quantization.
 - `equal_recall.py`: speed ratios against FAISS at equal recall and the allocated memory of our index, computed from the logs in `results/` (no benchmark is re-run).
 - `tests/`: checks against brute force.
+
+</details>
 
 ## Reproduce
 
